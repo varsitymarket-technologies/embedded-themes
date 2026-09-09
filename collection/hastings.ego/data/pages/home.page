@@ -10,7 +10,7 @@
             </div>
             <div id="product-grid">
             <!-- #!/engine/node/
-            app()->create_shop_ui(array_slice(api()->async_products(), 0, ));
+            app()->create_shop_ui(array_slice(api()->async_products(), 0, 8));
             -->
             </div>
         </section>
