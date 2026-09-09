@@ -28,7 +28,7 @@
         
         <!-- Hero Visual Banner -->
         <div class="lg:col-span-5 relative bg-[#111] overflow-hidden min-h-[45vh]">
-          <img src="/assets/austin.jpeg" class="absolute inset-0 w-full h-full object-cover opacity-80" alt="New Apparel Collection">
+          <img src="https://raw.githubusercontent.com/varsitymarket-technologies/embedded-themes/refs/heads/main/collection/eros/assets/austin.jpeg" class="absolute inset-0 w-full h-full object-cover opacity-80" alt="New Apparel Collection">
           <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
           
           <div class="absolute bottom-0 left-0 right-0 p-6 sm:p-8 border-t border-[#1F1F1F] bg-black/40 backdrop-blur-md flex justify-between items-center text-xs tracking-wider uppercase">
@@ -76,7 +76,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         
         <div class="lg:col-span-7 relative aspect-[16/9] lg:aspect-[4/3] overflow-hidden border border-[#1F1F1F]">
-          <img src="/assets/austin1.jpeg" class="w-full h-full object-cover" alt="Editorial Lookbook">
+          <img src="https://raw.githubusercontent.com/varsitymarket-technologies/embedded-themes/refs/heads/main/collection/eros/assets/austin1.jpeg" class="w-full h-full object-cover" alt="Editorial Lookbook">
           <div class="absolute inset-0 bg-black/30"></div>
           <div class="absolute bottom-6 left-6 bg-black/70 backdrop-blur-md px-4 py-2 border border-[#333] text-xs font-semibold tracking-wider uppercase">
             FALL / WINTER EDITORIAL
