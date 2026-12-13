@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <title>Marketplace | Varsity Market</title>
+    <title>Template Collection | Varsity Market</title>
     <meta name="description" content="Browse our marketplace to find the perfect products for your needs.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -649,6 +649,135 @@
             outline: none;
         }
     </style>
+
+    <style>
+        /*search suggestions*/
+        #search-wrap {
+            position: relative;
+        }
+        #themes-container mark{
+            background: transparent;
+            color: #a855f7;
+            font-weight: 700;
+        }
+
+        .suggest-box{
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #111;
+            border: 1px solid #222222;
+            z-index: 40;
+            max-height: 340px;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,.55);
+            list-style: none;
+        }
+
+        .suggest-box[hidden]{
+            display: none;
+        }
+
+        .suggest-item{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            color: #ddd;
+            font-size: 14px;
+        }
+
+        .suggest-item[aria-selected="true"], .suggest-item:hover{
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .suggest-item mark, .theme-title mark{
+            background: transparent;
+            color: #a855f7;
+            font-weight: 700;
+        }
+
+        .suggest-meta{
+            font-size: 11px;
+            color: #888;
+            white-space: nowrap;
+        }
+
+        .suggest-cat .suggest-meta{
+            color: #a855f7;
+        }
+
+        .search-clear{
+            position: absolute;
+            right: 4px;
+            top: 8px;
+            background: none;
+            border: 0;
+            color: #888;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .search-clear[hidden]{
+            display: none;
+        }
+
+        .search-clear:hover{
+            color: #fff;
+        }
+
+        /*peevew error panels*/
+        .tpm-iframe-wrapper{
+            position: relative;
+        }
+
+        .tpm-message{
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            place-items: center;
+            text-align: center;
+            background: #0b0b0b;
+            color: #a3a3a3;
+            font-size: 14px;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .tpm-message.show{
+            display: flex;
+        }
+
+        .tpm-message strong{
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .tpm-message code{
+            background: #1a1a1a;
+            border: 1px solid #222;
+            padding: 2px 8px;
+            color:#a855f7;
+        }
+
+        a.tpm-close{
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.875rem;
+        }
+
+        .tpm-iframe-wrapper.loading iframe{
+            opacity: 0;
+        }
+    </style>
 </head>
 
 <body>
@@ -658,9 +787,9 @@
             <a class="brand" href="/collection/" aria-label="Varsity Market">
                 <img src="/assets/favicon.png" alt="">
             </a>
-            <a class="site-title" href="/collection/">VARSITY MARKET   </a>
+            <a class="site-title" href="/collection/">VARSITY MARKET</a>
             <div class="nav-meta">
-                <a class="nav-link" href="/marketplace/">MarketPlace   </a>
+                <a class="nav-link" href="/marketplace/">MarketPlace</a>
             </div>
         </nav>
 
@@ -678,26 +807,30 @@
 
 
         <div class="container mx-auto px-6 py-12">
-            <div class="flex flex-col md:flex-row gap-4 mb-10 items-center">
-                <div class="relative w-full md:w-1/2">
-                    <input type="text" placeholder="Search templates..."
-                        class="solid-search px-6 py-3 w-full text-white placeholder-gray-500 focus:outline-none transition rounded-none">
-                    <svg class="absolute right-4 top-3.5 h-5 w-5 text-[#888888]" fill="none" stroke="currentColor"
+            <div class="flex flex-col md:flex-row gap-4 mb-6 items-center">
+                <div class="relative w-full md:w-1/2" id="search-wrap">
+                    <input id="theme-search" type="text" placeholder="Search templates..." autocomplete="off"
+                    spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-suggestions"
+                    aria-autocomplete="list" aria-label="Search templates"
+                        class="solid-search px-6 py-3 pr-12 w-full text-white placeholder-gray-500 focus:outline-none transition rounded-none">
+
+                    <button id="search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>&times;</button>    
+                    <svg id="search-icon" class="absolute right-4 top-3.5 h-5 w-5 text-[#888888]" fill="none" stroke="currentColor"
                         viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
+
+                    <ul id="search-suggestions" class="suggest-box" role="listbox" hidden></ul>
                 </div>
-                <div class="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 hide-scroll">
-                    <button
-                        class="px-5 py-2 min-w-max bg-[#a855f7] text-white border border-[#a855f7] text-sm font-medium hover:bg-[#9333ea] transition rounded-none">All
-                        Templates</button>
-                    <button
-                        class="px-5 py-2 min-w-max bg-[#111111] text-[#888888] border border-[#222222] text-sm font-medium hover:border-[#444444] hover:text-white transition rounded-none">E-Commerce</button>
-                    <button
-                        class="px-5 py-2 min-w-max bg-[#111111] text-[#888888] border border-[#222222] text-sm font-medium hover:border-[#444444] hover:text-white transition rounded-none">Portfolio</button>
+                <div id="catergory-filters" class="flex gap-2 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 hide-scroll">
+                    <button data-category="all" type="button">All Templates</button>
+                    <button data-category="E-Commerce" type="button">E-Commerce</button>
+                    <button data-category="Portfolio" type="button">Portfolio</button>
                 </div>
             </div>
+
+            <p id="results-meta" class="text-sm text-[#888888] mb-8" aria-live="polite"></p>
 
             <div id="themes-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <!-- Theme cards will be injected here dynamically via JS -->
@@ -708,57 +841,237 @@
         </div>
 
         <script>
+
+            const THEME_META ={
+                anti: {
+                    category: 'E-Commerce',
+                    tags: ['Dark Mode', 'Minimal', 'Agency'],
+                    description: 'Brutalist monochrome clothing store with a live cart, categories, search and account area'
+                }
+            };
+
+            const LEGACY_TAGS = ["E-Commerce", "Portfolio", "Minimal", "Agency", "Dark Mode"] /*Add more if theres more catergories */
+            const DEFAULT_DESCRIPTION = 'Experience unmatched flexibility and stunning aesthetics engineered directly for the modern web layout.';
+
             document.addEventListener('DOMContentLoaded', () => {
                 const container = document.getElementById('themes-container');
+                const input = document.getElementById('theme-search');
+                const clearBtn = document.getElementById('search-clear');
+                const searchIcon = document.getElementById('search-icon');
+                const suggestBox = document.getElementById('search-suggestions');
+                const metaEl = document.getElementById('results-meta');
+                const filterBtns = Array.from(document.querySelectorAll('#category-filters button'));
 
-                function humanize(str) {
-                    return str.split('.').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+                 const state = { themes: [], category: 'all', query: '', loaded: false };
+                let activeSuggestion = -1;
+                let suggestions = [];
+
+                                /* ---------- helpers ---------- */
+                const humanize = (str) => str.split('.').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+                const norm = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-_.]+/g, ' ').trim();
+                const escapeHtml = (v) => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+                const escapeRegExp = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const toList = (v) => (Array.isArray(v) ? v : (v ? [v] : [])).map(String);
+                const tokensOf = (q) => norm(q).split(/\s+/).filter(Boolean);
+
+                const META_BY_KEY = {};
+                Object.keys(THEME_META).forEach(k => { META_BY_KEY[norm(k)] = THEME_META[k]; });
+
+                // CHANGE: how many templates a filter button holds (used for the live counts).
+                function countFor(cat) {
+                    return cat === 'all' ? state.themes.length : state.themes.filter(t => t.categories.some(c => norm(c) === norm(cat))).length;
                 }
 
+                function highlight(text, tokens) {
+                    if (!tokens.length) return escapeHtml(text);
+                    const re = new RegExp('(' + tokens.map(escapeRegExp).join('|') + ')', 'ig');
+                    return String(text).split(re).map((part, i) => i % 2 ? '<mark>' + escapeHtml(part) + '</mark>' : escapeHtml(part)).join('');
+                }
+
+                /* ---------- build the theme list from records.json ---------- */
+                function buildTheme(key, raw) {
+                    const meta = Object.assign({}, THEME_META[key] || {}, pickMeta(raw));
+                    const categories = toList(meta.categories || meta.category);
+                    const tags = toList(meta.tags);
+                    const title = meta.title || humanize(key);
+                    const description = meta.description || DEFAULT_DESCRIPTION;
+                    const hasPoster = raw.files && raw.files.includes('poster.png');
+                    const searchText = norm([title, key, ...categories, ...tags, meta.description || ''].join(' '));
+                    return {
+                        key, title, description, categories, tags,
+                        hash: raw.hash || 'v1.0',
+                        poster: hasPoster ? './' + encodeURI(key) + '/poster.png' : '',
+                        url: './' + encodeURI(key) + '/',
+                        searchText, searchCompact: searchText.replace(/\s+/g, ''),
+                        titleNorm: norm(title)
+                    };
+                }
+                function pickMeta(raw) {
+                    const out = {};
+                    ['title', 'category', 'categories', 'tags', 'description'].forEach(k => { if (raw && raw[k] !== undefined) out[k] = raw[k]; });
+                    return out;
+                }
+
+                /* ---------- filtering + ranking ---------- */
+                function matches(theme, tokens) {
+                    return tokens.every(t => theme.searchText.includes(t) || theme.searchCompact.includes(t));
+                }
+                function score(theme, tokens) {
+                    const q = tokens.join(' ');
+                    if (theme.titleNorm === q) return 0;
+                    if (theme.titleNorm.startsWith(q)) return 1;
+                    if (theme.titleNorm.includes(q)) return 2;
+                    return 3;
+                }
+                function inCategory(theme) {
+                    return state.category === 'all' || theme.categories.some(c => norm(c) === norm(state.category));
+                }
+                function visibleThemes() {
+                    const tokens = tokensOf(state.query);
+                    let list = state.themes.filter(t => inCategory(t) && matches(t, tokens));
+                    if (tokens.length) list = list.map((t, i) => ({ t, i, s: score(t, tokens) })).sort((a, b) => a.s - b.s || a.i - b.i).map(x => x.t);
+                    return list;
+                }
+
+                /* ---------- rendering ---------- */
+                function cardHTML(theme, tokens) {
+                    const chips = (theme.categories.length ? [...theme.categories, ...theme.tags] : ['Uncategorised', ...theme.tags]).slice(0, 3);
+                    const art = theme.poster
+                        ? `<div class="absolute inset-0 bg-cover bg-center" style="background-image: url('${theme.poster}'); opacity: 0.8;"></div>`
+                        : `<div class="absolute inset-0 flex items-center justify-center text-4xl font-bold tracking-widest text-[#333333]" style="background: linear-gradient(135deg,#161616,#24163a);">${escapeHtml(theme.title.toUpperCase())}</div>`;
+                    return `
+                    <div class="solid-card flex flex-col h-full overflow-hidden group">
+                        <div class="relative overflow-hidden w-full bg-[#1a1a1a] cursor-pointer" style="padding-top: 60%;" data-preview data-url="${escapeHtml(theme.url)}" data-title="${escapeHtml(theme.title)}">
+                            ${art}
+                            <div class="absolute inset-x-0 bottom-0 top-1/2 bg-gradient-to-t from-[#111111] to-transparent"></div>
+                            <div class="absolute top-4 right-4"><span class="text-[10px] font-bold bg-[#222222] text-white px-3 py-1 border border-[#333333]">${escapeHtml(theme.hash)}</span></div>
+                        </div>
+                        <div class="p-6 relative z-10 flex-grow flex flex-col justify-between -mt-4">
+                            <div>
+                                <h3 class="theme-title font-bold text-2xl text-white mb-2 tracking-tight">${highlight(theme.title, tokens)}</h3>
+                                <p class="text-sm text-[#888888] mb-6 line-clamp-2 leading-relaxed font-light">${highlight(theme.description, tokens)}</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-auto">
+                                <div class="flex flex-wrap gap-2">
+                                    ${chips.map(c => `<span class="text-[11px] font-medium text-[#888888] bg-[#111111] px-3 py-1 rounded-sm border border-[#222222]">${highlight(c, tokens)}</span>`).join('')}
+                                </div>
+                                <a href="${escapeHtml(theme.url)}" data-preview data-url="${escapeHtml(theme.url)}" data-title="${escapeHtml(theme.title)}" class="text-[#a855f7] hover:text-white text-sm font-semibold transition-colors flex items-center gap-1 whitespace-nowrap">Open <span>→</span></a>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+
+                function render() {
+                    const tokens = tokensOf(state.query);
+                    const list = visibleThemes();
+                    filterBtns.forEach(btn => {
+                        const on = norm(btn.dataset.category) === norm(state.category);
+                        btn.className = on ? ACTIVE_BTN : IDLE_BTN;
+                        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    });
+                    clearBtn.hidden = !state.query;
+                    searchIcon.style.display = state.query ? 'none' : '';
+                    if (!state.loaded) return;           
+
+                    if (!list.length) {
+                        const catLabel = state.category === 'all' ? '' : ` in ${escapeHtml(state.category)}`;
+                        const qLabel = state.query ? ` matching “${escapeHtml(state.query)}”` : '';
+                        container.innerHTML = `<div class="col-span-full py-16 text-center text-[#888888]">
+                            <p class="text-white text-lg mb-2">No templates found</p>
+                            <p class="mb-6">Nothing${qLabel}${catLabel} yet.</p>
+                            <button type="button" id="reset-filters" class="text-[#a855f7] hover:text-white font-semibold">Clear search &amp; filters</button>
+                        </div>`;
+                        metaEl.textContent = '0 templates';
+                        return;
+                    }
+                    container.innerHTML = list.map(t => cardHTML(t, tokens)).join('');
+                    const part = state.category === 'all' ? '' : ` in ${state.category}`;
+                    metaEl.textContent = `Showing ${list.length} of ${state.themes.length} template${state.themes.length === 1 ? '' : 's'}${part}${state.query ? ` for “${state.query}”` : ''}`;
+                }
+
+                /* ---------- suggestions (autocomplete) ---------- */
+                function buildSuggestions() {
+                    const tokens = tokensOf(state.query);
+                    if (!tokens.length) return [];
+                    const items = [];
+                    const cats = [...new Set(state.themes.flatMap(t => t.categories))];
+                    ['E-Commerce', 'Portfolio'].forEach(c => { if (!cats.some(x => norm(x) === norm(c))) cats.push(c); });
+                    cats.filter(c => norm(c).includes(tokens.join(' ')) || tokens.every(t => norm(c).includes(t)))
+                        .forEach(c => items.push({ type: 'category', label: c }));
+                    state.themes.filter(t => matches(t, tokens))
+                        .map((t, i) => ({ t, i, s: score(t, tokens) })).sort((a, b) => a.s - b.s || a.i - b.i)
+                        .forEach(x => items.push({ type: 'theme', theme: x.t }));
+                    return items.slice(0, 7);
+                }
+                function renderSuggestions() {
+                    suggestions = buildSuggestions();
+                    activeSuggestion = -1;
+                    const tokens = tokensOf(state.query);
+                    if (!suggestions.length) { closeSuggestions(); return; }
+                    suggestBox.innerHTML = suggestions.map((s, i) => s.type === 'category'
+                        ? `<li class="suggest-item suggest-cat" role="option" id="sg-${i}" data-i="${i}"><span>Browse all <mark>${escapeHtml(s.label)}</mark> templates</span><span class="suggest-meta">Category</span></li>`
+                        : `<li class="suggest-item" role="option" id="sg-${i}" data-i="${i}"><span>${highlight(s.theme.title, tokens)}</span><span class="suggest-meta">${escapeHtml(s.theme.categories[0] || 'Uncategorised')}</span></li>`
+                    ).join('');
+                    suggestBox.hidden = false;
+                    input.setAttribute('aria-expanded', 'true');
+                }
+                function closeSuggestions() {
+                    suggestBox.hidden = true;
+                    input.setAttribute('aria-expanded', 'false');
+                    input.removeAttribute('aria-activedescendant');
+                    activeSuggestion = -1;
+                }
+                function moveSuggestion(delta) {
+                    if (suggestBox.hidden || !suggestions.length) return;
+                    activeSuggestion = (activeSuggestion + delta + suggestions.length) % suggestions.length;
+                    Array.from(suggestBox.children).forEach((li, i) => li.setAttribute('aria-selected', i === activeSuggestion ? 'true' : 'false'));
+                    input.setAttribute('aria-activedescendant', 'sg-' + activeSuggestion);
+                    suggestBox.children[activeSuggestion].scrollIntoView({ block: 'nearest' });
+                }
+                function chooseSuggestion(i) {
+                    const s = suggestions[i];
+                    if (!s) return;
+                    if (s.type === 'category') { state.category = s.label; state.query = ''; input.value = ''; }
+                    else { state.query = s.theme.title; input.value = s.theme.title; }
+                    closeSuggestions();
+                    render();
+                }
+
+                /* ---------- events ---------- */
+                input.addEventListener('input', () => { state.query = input.value; render(); renderSuggestions(); });
+                input.addEventListener('focus', () => { if (state.query) renderSuggestions(); });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowDown') { e.preventDefault(); if (suggestBox.hidden) renderSuggestions(); moveSuggestion(1); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); moveSuggestion(-1); }
+                    else if (e.key === 'Enter') { if (activeSuggestion > -1) { e.preventDefault(); chooseSuggestion(activeSuggestion); } else closeSuggestions(); }
+                    else if (e.key === 'Escape') { closeSuggestions(); }
+                });
+                suggestBox.addEventListener('mousedown', (e) => {          
+                    const li = e.target.closest('[data-i]');
+                    if (li) { e.preventDefault(); chooseSuggestion(parseInt(li.dataset.i, 10)); }
+                });
+                document.addEventListener('click', (e) => { if (!e.target.closest('#search-wrap')) closeSuggestions(); });
+                clearBtn.addEventListener('click', () => { state.query = ''; input.value = ''; closeSuggestions(); render(); input.focus(); });
+                filterBtns.forEach(btn => btn.addEventListener('click', () => { state.category = btn.dataset.category; render(); }));
+
+                container.addEventListener('click', (e) => {
+                    if (e.target.closest('#reset-filters')) { state.query = ''; state.category = 'all'; input.value = ''; render(); return; }
+                    const opener = e.target.closest('[data-preview]');
+                    if (opener) { e.preventDefault(); openPreview(opener.dataset.url, opener.dataset.title); }
+                });
+
+                render();  
+
+                /* ---------- load ---------- */
                 fetch('records.json')
                     .then(response => {
                         if (!response.ok) throw new Error('Failed to load templates');
                         return response.json();
                     })
                     .then(data => {
-                        container.innerHTML = ''; // Clear loading text
-
-                        Object.keys(data).forEach((themeKey, index) => {
-                            const theme = data[themeKey];
-                            const title = humanize(themeKey);
-                            const hasPoster = theme.files && theme.files.includes('poster.png');
-                            const posterUrl = hasPoster ? `./${themeKey}/poster.png` : 'https://placehold.co/600x400/1a1a1a/444444?text=No+Preview';
-
-                            // Pick random tags for aesthetics since no metadata exists
-                            const tags = ["E-Commerce", "Portfolio", "Minimal", "Agency", "Dark Mode"];
-                            // just deterministically pick 2 based on string length of key to keep it consistent
-                            const tagIndex1 = themeKey.length % tags.length;
-                            const tagIndex2 = (themeKey.length + 3) % tags.length;
-                            const selectedTags = [...new Set([tags[tagIndex1], tags[tagIndex2]])];
-
-                            const cardHTML = `
-                            <div class="solid-card flex flex-col h-full overflow-hidden group">
-                                <div class="relative overflow-hidden w-full bg-[#1a1a1a]" style="padding-top: 60%;">
-                                    <div class="absolute inset-0 bg-cover bg-center" style="background-image: url(${posterUrl}); opacity: 0.8;"></div>
-                                    <div class="absolute inset-x-0 bottom-0 top-1/2 bg-gradient-to-t from-[#111111] to-transparent"></div>
-                                    <div class="absolute top-4 right-4"><span class="text-[10px] font-bold bg-[#222222] text-white px-3 py-1 border border-[#333333]">${theme.hash || 'v1.0'}</span></div>
-                                </div>
-                                <div class="p-6 relative z-10 flex-grow flex flex-col justify-between -mt-4">
-                                    <div>
-                                        <h3 class="font-bold text-2xl text-white mb-2 tracking-tight">${title}</h3>
-                                        <p class="text-sm text-[#888888] mb-6 line-clamp-2 leading-relaxed font-light">Experience unmatched flexibility and stunning aesthetics engineered directly for the modern web layout.</p>
-                                    </div>
-                                    <div class="flex items-center justify-between mt-auto">
-                                        <div class="flex space-x-2">
-                                            ${selectedTags.map(tag => `<span class="text-[11px] font-medium text-[#888888] bg-[#111111] px-3 py-1 rounded-sm border border-[#222222]">${tag}</span>`).join('')}
-                                        </div>
-                                        <a href="javascript:void(0)" onclick="openPreview('./${themeKey}/', '${title}')" class="text-[#a855f7] hover:text-white text-sm font-semibold transition-colors flex items-center gap-1">Open <span>→</span></a>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                            container.insertAdjacentHTML('beforeend', cardHTML);
-                        });
+                        state.themes = Object.keys(data).map(key => buildTheme(key, data[key] || {}));
+                        state.loaded = true;
+                        render();
                     })
                     .catch(error => {
                         console.error('Error fetching records:', error);
@@ -914,7 +1227,7 @@
             }
         </style>
 
-        <div id="themePreviewModal" class="theme-preview-modal">
+         <div id="themePreviewModal" class="theme-preview-modal">
             <div class="tpm-header">
                 <div class="tpm-title" id="tpmTitle">Theme Preview</div>
                 <div class="tpm-controls">
@@ -922,38 +1235,62 @@
                         id="btnDesktop">Desktop</button>
                     <button class="tpm-device-btn" onclick="setDeviceMode('tablet')" id="btnTablet">Tablet</button>
                     <button class="tpm-device-btn" onclick="setDeviceMode('mobile')" id="btnMobile">Mobile</button>
+                    <a id="tpmNewTab" class="tpm-close" href="#" target="_blank" rel="noopener">Open in new tab ↗</a>
                     <button class="tpm-close" onclick="closePreview()">Close</button>
                 </div>
             </div>
             <div class="tpm-iframe-container">
                 <div id="tpmIframeWrapper" class="tpm-iframe-wrapper tpm-mode-desktop">
-                    <iframe id="tpmIframe" src=""></iframe>
+                    <iframe id="tpmIframe" src="" title="Theme preview"></iframe>
+                    <div id="tpmMessage" class="tpm-message"></div>
                 </div>
             </div>
         </div>
 
         <script>
-            function openPreview(url, title) {
+             let previewToken = 0;
+
+            async function openPreview(url, title) {
                 const modal = document.getElementById('themePreviewModal');
                 const iframe = document.getElementById('tpmIframe');
-                const titleEl = document.getElementById('tpmTitle');
+                const msg = document.getElementById('tpmMessage');
+                const token = ++previewToken;
 
-                iframe.src = url;
-                titleEl.textContent = title + ' Preview';
+                document.getElementById('tpmTitle').textContent = title + ' Preview';
+                document.getElementById('tpmNewTab').href = url;
+                msg.classList.remove('show');
+                iframe.src = 'about:blank';
                 modal.classList.add('active');
                 document.body.style.overflow = 'hidden';
+
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    const text = res.ok ? await res.text() : '';
+                    const isListing = /<title>\s*(Index of|Directory listing|Listing directory)/i.test(text);
+                    if (!res.ok || text.trim().length < 50 || isListing) throw new Error('missing');
+                    if (token !== previewToken) return;         
+                    iframe.src = url;
+                } catch (err) {
+                    if (token !== previewToken) return;
+                    msg.innerHTML = `<strong>No preview available for ${title.replace(/</g, '&lt;')}</strong>
+                        <span>This template has no static page to show yet. Add a finished <code>index.html</code> to its folder<br>
+                        (themes built from <code>.php</code> / <code>.card</code> / <code>.kit</code> engine files must be exported to one first).</span>`;
+                    msg.classList.add('show');
+                }
             }
 
             function closePreview() {
                 const modal = document.getElementById('themePreviewModal');
                 const iframe = document.getElementById('tpmIframe');
-
+                previewToken++;
                 modal.classList.remove('active');
-                setTimeout(() => {
-                    iframe.src = '';
-                }, 300);
+                setTimeout(() => { iframe.src = 'about:blank'; document.getElementById('tpmMessage').classList.remove('show'); }, 300);
                 document.body.style.overflow = '';
             }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('themePreviewModal').classList.contains('active')) closePreview();
+            });
 
             function setDeviceMode(mode) {
                 const wrapper = document.getElementById('tpmIframeWrapper');
@@ -1016,60 +1353,6 @@
     </div>
 
 
-
-
-    <script>
-        const slides = Array.from(document.querySelectorAll('.slide'));
-        const dots = Array.from(document.querySelectorAll('.slider-dot'));
-        const prevBtn = document.getElementById('prevSlide');
-        const nextBtn = document.getElementById('nextSlide');
-        let currentSlide = 0;
-        let sliderTimer = null;
-
-        function showSlide(index) {
-            currentSlide = (index + slides.length) % slides.length;
-            slides.forEach((slide, i) => slide.classList.toggle('active', i === currentSlide));
-            dots.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
-        }
-
-        function startAutoPlay() {
-            stopAutoPlay();
-            sliderTimer = window.setInterval(() => showSlide(currentSlide + 1), 6000);
-        }
-
-        function stopAutoPlay() {
-            if (sliderTimer) {
-                window.clearInterval(sliderTimer);
-                sliderTimer = null;
-            }
-        }
-
-        dots.forEach((dot) => {
-            dot.addEventListener('click', () => {
-                showSlide(parseInt(dot.dataset.go, 10));
-                startAutoPlay();
-            });
-        });
-
-        prevBtn.addEventListener('click', () => {
-            showSlide(currentSlide - 1);
-            startAutoPlay();
-        });
-
-        nextBtn.addEventListener('click', () => {
-            showSlide(currentSlide + 1);
-            startAutoPlay();
-        });
-
-        const slider = document.getElementById('details');
-        slider.addEventListener('mouseenter', stopAutoPlay);
-        slider.addEventListener('mouseleave', startAutoPlay);
-        slider.addEventListener('focusin', stopAutoPlay);
-        slider.addEventListener('focusout', startAutoPlay);
-
-        showSlide(0);
-        startAutoPlay();
-    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script type="module"
         src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496"
